@@ -25,9 +25,32 @@
       background: var(--bg);
       color: var(--text);
       height: 100vh;
+      height: 100dvh;
       display: flex;
       overflow: hidden;
       -webkit-font-smoothing: antialiased;
+    }
+
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 40;
+    }
+    .drawer-backdrop.open { display: block; }
+
+    .menu-btn {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     /* Sidebar */
@@ -137,6 +160,7 @@
       flex-direction: column;
       min-width: 0;
       height: 100vh;
+      height: 100dvh;
     }
 
     .topbar {
@@ -146,12 +170,22 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       flex-shrink: 0;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
     }
     .topbar-title {
       font-size: 13.5px;
       font-weight: 500;
       color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .style-select {
       background: var(--surface);
@@ -435,13 +469,36 @@
     .quiz-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 
     @media (max-width: 780px) {
-      .sidebar { display: none; }
+      .menu-btn { display: inline-flex; align-items: center; justify-content: center; }
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        z-index: 50;
+        width: 260px;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+        box-shadow: 8px 0 28px rgba(0, 0, 0, 0.5);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .topbar { padding: 0 14px; }
+      .chat-wrap { padding: 18px 14px; }
+      .welcome { padding: 20px 0 8px; }
+      .welcome h1 { font-size: 20px; }
       .prompts { grid-template-columns: 1fr; }
+      .turn-user { max-width: 88%; }
+      .md-body table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .composer-wrap { padding: 10px 12px max(14px, env(safe-area-inset-bottom)); }
+      .composer input { font-size: 16px; }
+      .quiz-wrap { padding: 18px 14px; }
+      .quiz-card { padding: 18px; }
     }
   </style>
 </head>
 <body>
-  <aside class="sidebar">
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <aside class="sidebar" id="sidebar">
     <div class="brand">
       <span class="brand-title">CS Study</span>
       <button class="new-btn" onclick="resetChat()">New chat</button>
@@ -463,7 +520,10 @@
 
   <main class="main">
     <header class="topbar">
-      <div class="topbar-title" id="activeTopicTitle">All Subjects</div>
+      <div class="topbar-left">
+        <button class="menu-btn" onclick="toggleDrawer(true)" aria-label="Open menu">☰</button>
+        <div class="topbar-title" id="activeTopicTitle">All Subjects</div>
+      </div>
       <select class="style-select" id="styleSelect" onchange="currentStyle = this.value">
         <option value="tutor">Balanced Tutor</option>
         <option value="simple">Simple (Beginner)</option>
@@ -614,6 +674,14 @@
       await loadQuiz();
     }
 
+    function toggleDrawer(force) {
+      const sb = document.getElementById("sidebar");
+      const bd = document.getElementById("drawerBackdrop");
+      const open = typeof force === "boolean" ? force : !sb.classList.contains("open");
+      sb.classList.toggle("open", open);
+      bd.classList.toggle("open", open);
+    }
+
     function renderTopics() {
       const list = document.getElementById("topicList");
       list.innerHTML = "";
@@ -629,6 +697,7 @@
           renderPrompts();
           loadQuiz();
           if (quizMode) toggleQuizMode(false);
+          toggleDrawer(false);
         };
         list.appendChild(btn);
       });
@@ -655,6 +724,7 @@
       inner.appendChild(welcome);
       welcome.style.display = "block";
       if (quizMode) toggleQuizMode(false);
+      toggleDrawer(false);
     }
 
     function toggleQuizMode(force) {
@@ -663,6 +733,7 @@
       document.getElementById("chatWrap").style.display = quizMode ? "none" : "block";
       document.getElementById("composerWrap").style.display = quizMode ? "none" : "block";
       document.getElementById("quizWrap").style.display = quizMode ? "block" : "none";
+      toggleDrawer(false);
     }
 
     function askPreset(q) {
