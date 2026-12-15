@@ -56,12 +56,13 @@ CS_SYNONYMS: dict[str, list[str]] = {
 }
 
 STOPWORDS = {
-    "a", "an", "and", "are", "as", "at", "be", "by", "can", "do", "does",
-    "for", "from", "had", "has", "have", "how", "i", "if", "in", "is", "it",
-    "its", "me", "my", "of", "on", "or", "should", "so", "that", "the",
-    "their", "them", "then", "there", "these", "they", "this", "to", "us",
-    "was", "we", "were", "what", "when", "where", "which", "who", "why",
-    "will", "with", "you", "your", "explain", "tell", "give", "describe",
+    "a", "about", "an", "and", "are", "as", "at", "be", "by", "can", "do",
+    "does", "explain", "for", "from", "give", "had", "has", "have", "how",
+    "i", "if", "in", "is", "it", "its", "me", "meaning", "my", "of", "on",
+    "or", "should", "so", "tell", "that", "the", "their", "them", "then",
+    "there", "these", "they", "this", "to", "us", "use", "used", "was",
+    "we", "were", "what", "when", "where", "which", "who", "why", "will",
+    "with", "work", "works", "you", "your", "describe",
 }
 
 STYLE_INSTRUCTIONS: dict[str, str] = {
@@ -413,6 +414,8 @@ class HybridRetriever:
             if rrf_scores[idx] <= 0:
                 continue
             ch = self.chunks[idx]
+            if ch.is_qa:
+                rrf_scores[idx] *= 0.65
             topic_toks = set(tokenize(ch.topic_label))
             if raw_q_toks & topic_toks:
                 rrf_scores[idx] *= 1.25
